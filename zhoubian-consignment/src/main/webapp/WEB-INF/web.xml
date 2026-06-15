@@ -9,7 +9,7 @@
 
     <!-- Servlet、Filter 全部使用注解（@WebServlet / @WebFilter）配置 -->
     <welcome-file-list>
-        <welcome-file>index.jsp</welcome-file>
+        <welcome-file>home</welcome-file>
     </welcome-file-list>
 
 </web-app>
