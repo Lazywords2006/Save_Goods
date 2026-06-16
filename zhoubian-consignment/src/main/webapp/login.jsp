@@ -1,10 +1,11 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>登录 - 周边寄售管理系统</title>
+    <title>登录 - 周边寄售平台</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/app.css">
 </head>
 <body>
@@ -13,12 +14,12 @@
         <h1>账号登录</h1>
         <p>会员和管理员共用一个登录入口。</p>
         <c:if test="${not empty error}">
-            <div class="alert">${error}</div>
+            <div class="alert"><c:out value="${error}"/></div>
         </c:if>
         <form class="form" action="${pageContext.request.contextPath}/login" method="post">
             <div class="field">
                 <label for="username">用户名</label>
-                <input id="username" name="username" type="text" value="${username}" autocomplete="username" required>
+                <input id="username" name="username" type="text" value="${fn:escapeXml(username)}" autocomplete="username" required>
             </div>
             <div class="field">
                 <label for="password">密码</label>

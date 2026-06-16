@@ -4,7 +4,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>我的订单 - 周边寄售管理系统</title>
+    <title>我的订单 - 周边寄售平台</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/app.css">
 </head>
 <body>
@@ -23,7 +23,7 @@
 
 <main class="page">
     <c:if test="${not empty sessionScope.flash}">
-        <div class="flash">${sessionScope.flash}</div>
+        <div class="flash"><c:out value="${sessionScope.flash}"/></div>
         <c:remove var="flash" scope="session"/>
     </c:if>
     <section class="panel">
@@ -45,7 +45,7 @@
                 <c:forEach items="${orders}" var="order">
                     <tr>
                         <td>${order.orderNo}</td>
-                        <td>${order.goods.title}</td>
+                        <td><c:out value="${order.goods.title}"/></td>
                         <td>￥${order.amount}</td>
                         <td>${order.channel}</td>
                         <td>${order.pickupStatusText}</td>

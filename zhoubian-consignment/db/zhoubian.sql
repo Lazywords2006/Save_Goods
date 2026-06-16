@@ -100,7 +100,7 @@ VALUES ('admin', 'admin123', '管理员', '13800000000', 'admin');
 
 -- 测试会员：user1 / 123456
 INSERT INTO `user`(username, password, real_name, phone, role, balance)
-VALUES ('user1', '123456', '小谷子', '13900000000', 'member', 0.00);
+VALUES ('user1', '123456', '卖家小明', '13900000000', 'member', 0.00);
 
 -- 线下散客账号：offline_guest / guest123，仅用于记录线下成交
 INSERT INTO `user`(username, password, real_name, phone, role)
@@ -110,14 +110,9 @@ INSERT INTO category(name, sort_order) VALUES
 ('手办', 1),
 ('吧唧/徽章', 2),
 ('亚克力立牌', 3),
-('海报/色纸', 4),
-('挂件/钥匙扣', 5),
+('通行证', 4),
+('海报/色纸', 5),
+('挂件/钥匙扣', 6),
 ('其他', 99);
 
--- 一条待认领样例：店员粗分后建立，占位等待寄售者认领
-INSERT INTO goods(title, tag_name, ip_name, category_id, seller_id, price, quality, image, location, status)
-VALUES ('初音未来吧唧', '小谷子', '初音未来', 2, NULL, 25.00, '几乎全新', 'sample-badge.jpg', '吧唧区-A架-1层', 0);
-
--- 一条在售样例：已被会员认领并上架
-INSERT INTO goods(title, tag_name, ip_name, category_id, seller_id, price, quality, image, location, status, claim_time)
-VALUES ('原神亚克力立牌', '小谷子', '原神', 3, 2, 58.00, '全新', 'sample-stand.jpg', '立牌区-B架-2层', 1, NOW());
+-- 商品由会员登录后自助发布上架，初始无示例商品。

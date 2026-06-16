@@ -44,11 +44,6 @@ public class GoodsDao {
         return queryGoods(sql.toString(), params);
     }
 
-    public List<Goods> findPending() throws SQLException {
-        String sql = BASE_SELECT + "where g.status = 0 order by g.intake_time desc, g.id desc";
-        return queryGoods(sql, new ArrayList<>());
-    }
-
     public List<Goods> findBySeller(int sellerId) throws SQLException {
         String sql = BASE_SELECT + "where g.seller_id = ? order by g.id desc";
         List<Object> params = new ArrayList<>();
@@ -64,12 +59,14 @@ public class GoodsDao {
         return list.isEmpty() ? null : list.get(0);
     }
 
-    public int addPending(Goods goods) throws SQLException {
+    public int publish(Goods goods, int sellerId) throws SQLException {
         String sql = "insert into goods(title, tag_name, ip_name, category_id, price, commission_rate, "
-                + "quality, description, image, location, status) values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)";
+                + "quality, description, image, location, seller_id, status, claim_time) "
+                + "values(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, now())";
         try (Connection conn = DbUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            fillGoodsForm(ps, goods, false);
+            fillGoodsForm(ps, goods);
+            ps.setInt(11, sellerId);
             ps.executeUpdate();
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 if (rs.next()) {
@@ -78,19 +75,6 @@ public class GoodsDao {
             }
         }
         return 0;
-    }
-
-    public boolean claim(int goodsId, int sellerId, Goods goods) throws SQLException {
-        String sql = "update goods set title = ?, tag_name = ?, ip_name = ?, category_id = ?, price = ?, "
-                + "commission_rate = ?, quality = ?, description = ?, image = ?, location = ?, "
-                + "seller_id = ?, status = 1, claim_time = now() where id = ? and status = 0";
-        try (Connection conn = DbUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            fillGoodsForm(ps, goods, true);
-            ps.setInt(11, sellerId);
-            ps.setInt(12, goodsId);
-            return ps.executeUpdate() == 1;
-        }
     }
 
     private List<Goods> queryGoods(String sql, List<Object> params) throws SQLException {
@@ -109,7 +93,7 @@ public class GoodsDao {
         }
     }
 
-    private void fillGoodsForm(PreparedStatement ps, Goods goods, boolean keepImage) throws SQLException {
+    private void fillGoodsForm(PreparedStatement ps, Goods goods) throws SQLException {
         ps.setString(1, trimToNull(goods.getTitle()));
         ps.setString(2, trimToNull(goods.getTagName()));
         ps.setString(3, trimToNull(goods.getIpName()));
@@ -126,7 +110,7 @@ public class GoodsDao {
         ps.setBigDecimal(6, goods.getCommissionRate() == null ? new BigDecimal("0.10") : goods.getCommissionRate());
         ps.setString(7, trimToNull(goods.getQuality()));
         ps.setString(8, trimToNull(goods.getDescription()));
-        ps.setString(9, keepImage ? trimToNull(goods.getImage()) : trimToNull(goods.getImage()));
+        ps.setString(9, trimToNull(goods.getImage()));
         ps.setString(10, trimToNull(goods.getLocation()));
     }
 

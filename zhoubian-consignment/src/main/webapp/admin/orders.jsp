@@ -1,11 +1,12 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>订单与出库 - 周边寄售管理系统</title>
+    <title>订单与出库 - 周边寄售平台</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/app.css">
 </head>
 <body>
@@ -17,7 +18,6 @@
         </div>
         <nav class="nav">
             <a href="${pageContext.request.contextPath}/admin/dashboard">后台首页</a>
-            <a href="${pageContext.request.contextPath}/admin/intake">粗分入库</a>
             <a href="${pageContext.request.contextPath}/admin/categories">分类管理</a>
             <a href="${pageContext.request.contextPath}/admin/settlements">结算管理</a>
             <a href="${pageContext.request.contextPath}/home">前台首页</a>
@@ -26,23 +26,23 @@
 </header>
 
 <main class="page">
-    <c:if test="${not empty error}"><div class="alert">${error}</div></c:if>
-    <c:if test="${not empty success}"><div class="flash">${success}</div></c:if>
+    <c:if test="${not empty error}"><div class="alert"><c:out value="${error}"/></div></c:if>
+    <c:if test="${not empty success}"><div class="flash"><c:out value="${success}"/></div></c:if>
 
     <section class="panel">
         <h1>线下收银</h1>
-        <p>顾客直接拿货到收银台时，店员确认商品归属后完成线下成交，系统会同步下架并生成待结算记录。</p>
+        <p>顾客直接拿货到收银台时，店员上传手写价签照片，系统 OCR 识别后完成线下成交，同步下架并生成待结算记录。</p>
 
         <div class="toolbar">
             <form class="search-form" action="${pageContext.request.contextPath}/admin/orders" method="get">
                 <input type="hidden" name="channel" value="${channel}">
                 <input type="hidden" name="pickupStatus" value="${pickupStatus}">
-                <input name="keyword" type="text" value="${keyword}" placeholder="搜索品名 / IP / 描述">
+                <input name="keyword" type="text" value="${fn:escapeXml(keyword)}" placeholder="搜索品名 / IP / 描述">
                 <select name="categoryId">
                     <option value="0">全部分类</option>
                     <c:forEach items="${categories}" var="category">
                         <option value="${category.id}" <c:if test="${categoryId == category.id}">selected</c:if>>
-                            ${category.name}
+                            <c:out value="${category.name}"/>
                         </option>
                     </c:forEach>
                 </select>
@@ -69,22 +69,23 @@
                     <tr>
                         <td>${goods.id}</td>
                         <td>
-                            ${goods.title}<br>
-                            <span class="muted-text">${goods.ipName}</span>
+                            <c:out value="${goods.title}"/><br>
+                            <span class="muted-text"><c:out value="${goods.ipName}"/></span>
                         </td>
-                        <td>${goods.tagName}</td>
-                        <td>${goods.category.name}</td>
+                        <td><c:out value="${goods.tagName}"/></td>
+                        <td><c:out value="${goods.category.name}"/></td>
                         <td>￥<fmt:formatNumber value="${goods.price}" pattern="0.00" /></td>
-                        <td>${goods.location}</td>
+                        <td><c:out value="${goods.location}"/></td>
                         <td>
                             <form class="stacked-form" id="offline-${goods.id}"
-                                  action="${pageContext.request.contextPath}/admin/orders" method="post">
+                                  action="${pageContext.request.contextPath}/admin/orders" method="post"
+                                  enctype="multipart/form-data">
                                 <input type="hidden" name="op" value="offlineSale">
                                 <input type="hidden" name="goodsId" value="${goods.id}">
                                 <input type="hidden" name="channel" value="${channel}">
                                 <input type="hidden" name="pickupStatus" value="${pickupStatus}">
-                                <input class="table-input" name="outImage" placeholder="出库照片文件名" required>
-                                <input class="table-input" name="outOcrText" placeholder="OCR 识别文本">
+                                <input class="table-input" type="file" name="outImage" accept="image/*" required>
+                                <input class="table-input" name="outOcrText" placeholder="OCR文本（留空自动识别）">
                             </form>
                         </td>
                         <td>
@@ -105,11 +106,11 @@
 
     <section class="panel" style="margin-top: 20px;">
         <h1>订单出库核销</h1>
-        <p>线上订单付款后仍需到店取货；店员核对价签后填写出库照片文件名，确认后订单变为已出库取货。</p>
+        <p>线上订单付款后仍需到店取货；店员上传手写价签照片，系统 OCR 识别后确认出库，订单变为已出库取货。</p>
 
         <div class="toolbar">
             <form class="search-form" action="${pageContext.request.contextPath}/admin/orders" method="get">
-                <input type="hidden" name="keyword" value="${keyword}">
+                <input type="hidden" name="keyword" value="${fn:escapeXml(keyword)}">
                 <input type="hidden" name="categoryId" value="${categoryId}">
                 <select name="channel">
                     <option value="all" <c:if test="${channel == 'all'}">selected</c:if>>全部渠道</option>
@@ -143,15 +144,15 @@
                 <tbody>
                 <c:forEach items="${orders}" var="order">
                     <tr>
-                        <td>${order.orderNo}</td>
+                        <td><c:out value="${order.orderNo}"/></td>
                         <td>
-                            ${order.goods.title}<br>
-                            <span class="muted-text">${order.goods.location}</span>
+                            <c:out value="${order.goods.title}"/><br>
+                            <span class="muted-text"><c:out value="${order.goods.location}"/></span>
                         </td>
                         <td>
                             <c:choose>
-                                <c:when test="${not empty order.buyer.realName}">${order.buyer.realName}</c:when>
-                                <c:otherwise>${order.buyer.username}</c:otherwise>
+                                <c:when test="${not empty order.buyer.realName}"><c:out value="${order.buyer.realName}"/></c:when>
+                                <c:otherwise><c:out value="${order.buyer.username}"/></c:otherwise>
                             </c:choose>
                         </td>
                         <td>￥<fmt:formatNumber value="${order.amount}" pattern="0.00" /></td>
@@ -162,22 +163,28 @@
                             <c:choose>
                                 <c:when test="${order.pickupStatus == 0}">
                                     <form class="stacked-form" id="pickup-${order.id}"
-                                          action="${pageContext.request.contextPath}/admin/orders" method="post">
+                                          action="${pageContext.request.contextPath}/admin/orders" method="post"
+                                          enctype="multipart/form-data">
                                         <input type="hidden" name="op" value="pickup">
                                         <input type="hidden" name="orderId" value="${order.id}">
                                         <input type="hidden" name="channel" value="${channel}">
                                         <input type="hidden" name="pickupStatus" value="${pickupStatus}">
-                                        <input class="table-input" name="outImage" placeholder="出库照片文件名" required>
-                                        <input class="table-input" name="outOcrText" placeholder="OCR 识别文本">
+                                        <input class="table-input" type="file" name="outImage" accept="image/*" required>
+                                        <input class="table-input" name="outOcrText" placeholder="OCR文本（留空自动识别）">
                                     </form>
                                 </c:when>
                                 <c:otherwise>
-                                    ${order.outImage}<br>
+                                    <c:if test="${not empty order.outImage}">
+                                        <a href="${pageContext.request.contextPath}/image/${fn:escapeXml(order.outImage)}" target="_blank">
+                                            <img src="${pageContext.request.contextPath}/image/${fn:escapeXml(order.outImage)}"
+                                                 alt="出库照片" style="width:64px;height:64px;object-fit:cover;border-radius:6px;">
+                                        </a><br>
+                                    </c:if>
                                     <span class="muted-text">
-                                        <c:if test="${not empty order.outOcrText}">OCR：${order.outOcrText}<br></c:if>
+                                        <c:if test="${not empty order.outOcrText}">OCR：<c:out value="${order.outOcrText}"/><br></c:if>
                                         <fmt:formatDate value="${order.outTime}" pattern="yyyy-MM-dd HH:mm" />
                                         <c:if test="${not empty order.outOperator.realName}">
-                                            · ${order.outOperator.realName}
+                                            · <c:out value="${order.outOperator.realName}"/>
                                         </c:if>
                                     </span>
                                 </c:otherwise>

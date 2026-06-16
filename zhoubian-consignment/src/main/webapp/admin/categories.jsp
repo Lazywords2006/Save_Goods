@@ -1,10 +1,11 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>分类管理 - 周边寄售管理系统</title>
+    <title>分类管理 - 周边寄售平台</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/app.css">
 </head>
 <body>
@@ -16,7 +17,6 @@
         </div>
         <nav class="nav">
             <a href="${pageContext.request.contextPath}/admin/dashboard">后台首页</a>
-            <a href="${pageContext.request.contextPath}/admin/intake">粗分入库</a>
             <a href="${pageContext.request.contextPath}/admin/orders">订单出库</a>
             <a href="${pageContext.request.contextPath}/admin/settlements">结算管理</a>
             <a href="${pageContext.request.contextPath}/home">前台首页</a>
@@ -29,23 +29,23 @@
         <c:set var="isEdit" value="${not empty editCategory or param.op == 'update'}" />
         <h1>${isEdit ? '编辑分类' : '新增分类'}</h1>
         <p>分类会用于粗分入库和前台筛选，排序号越小越靠前。</p>
-        <c:if test="${not empty error}"><div class="alert">${error}</div></c:if>
-        <c:if test="${not empty success}"><div class="flash">${success}</div></c:if>
+        <c:if test="${not empty error}"><div class="alert"><c:out value="${error}"/></div></c:if>
+        <c:if test="${not empty success}"><div class="flash"><c:out value="${success}"/></div></c:if>
 
         <form class="form" action="${pageContext.request.contextPath}/admin/categories" method="post">
             <input type="hidden" name="op" value="${isEdit ? 'update' : 'add'}">
             <c:if test="${isEdit}">
-                <input type="hidden" name="id" value="${not empty editCategory ? editCategory.id : param.id}">
+                <input type="hidden" name="id" value="${fn:escapeXml(not empty editCategory ? editCategory.id : param.id)}">
             </c:if>
             <div class="summary-grid two-cols">
                 <div class="field">
                     <label>分类名称</label>
                     <input name="name" maxlength="50"
-                           value="${not empty editCategory ? editCategory.name : param.name}" required>
+                           value="${fn:escapeXml(not empty editCategory ? editCategory.name : param.name)}" required>
                 </div>
                 <div class="field">
                     <label>排序号</label>
-                    <input name="sortOrder" value="${not empty editCategory ? editCategory.sortOrder : param.sortOrder}"
+                    <input name="sortOrder" value="${fn:escapeXml(not empty editCategory ? editCategory.sortOrder : param.sortOrder)}"
                            placeholder="例如 10">
                 </div>
             </div>
@@ -74,7 +74,7 @@
                 <c:forEach items="${categories}" var="category">
                     <tr>
                         <td>${category.id}</td>
-                        <td>${category.name}</td>
+                        <td><c:out value="${category.name}"/></td>
                         <td>${category.sortOrder}</td>
                         <td>
                             <div class="row-actions">

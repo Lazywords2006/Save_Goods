@@ -11,10 +11,6 @@ import java.util.List;
 public class GoodsService {
     private final GoodsDao goodsDao = new GoodsDao();
 
-    public List<Goods> listPendingGoods() throws SQLException {
-        return goodsDao.findPending();
-    }
-
     public List<Goods> listMyGoods(int userId) throws SQLException {
         return goodsDao.findBySeller(userId);
     }
@@ -23,16 +19,10 @@ public class GoodsService {
         return goodsDao.findById(id);
     }
 
-    public void createPendingGoods(Goods goods) throws SQLException {
+    public int publishGoods(Goods goods, int sellerId) throws SQLException {
         validateCommon(goods);
-        goodsDao.addPending(goods);
-    }
-
-    public void claimGoods(int goodsId, int sellerId, Goods goods) throws SQLException {
-        validateCommon(goods);
-        if (!goodsDao.claim(goodsId, sellerId, goods)) {
-            throw new IllegalArgumentException("商品不存在或已经被认领。");
-        }
+        goods.setCommissionRate(new BigDecimal("0.10")); // 佣金比例由平台固定，卖家不可改
+        return goodsDao.publish(goods, sellerId);
     }
 
     public Goods buildGoodsFromForm(String title, String tagName, String ipName, String categoryId,
@@ -64,9 +54,6 @@ public class GoodsService {
         }
         if (goods.getPrice() == null || goods.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("价格必须大于 0。");
-        }
-        if (isBlank(goods.getLocation())) {
-            throw new IllegalArgumentException("货架区不能为空。");
         }
     }
 

@@ -20,7 +20,9 @@
 
 1. 启动 MySQL。
 2. 执行 `db/zhoubian.sql`。
-3. 按本机 MySQL 账号修改 `src/main/resources/db.properties`。
+3. 复制 `src/main/resources/db.properties.example` 为 `db.properties`，按本机 MySQL 账号修改。
+
+> `db.properties` 含数据库密码，已加入 `.gitignore` 不纳入版本控制；请基于 `db.properties.example` 自行创建。
 
 默认配置：
 
@@ -34,6 +36,19 @@ jdbc.password=1234
 
 - 管理员：`admin / admin123`
 - 会员：`user1 / 123456`
+- 线下散客：`offline_guest`（仅用于记录线下成交，无需登录）
+
+## 图片上传与 OCR 配置
+
+- **图片上传**：入库 / 认领的实物照片、出库核销的价签照片均为真实文件上传（Servlet 3.0 `Part`）。文件保存在 `upload.dir`（缺省 `用户主目录/zhoubian-uploads`），通过 `/image/相对路径` 访问；可在 `db.properties` 的 `upload.dir` 指定目录。
+- **出库 OCR**：出库时上传手写价签照片，后台调用百度 AI「手写文字识别」自动识别价签文本。在 `db.properties` 配置：
+
+  ```properties
+  ocr.baidu.api-key=你的APIKey
+  ocr.baidu.secret-key=你的SecretKey
+  ```
+
+  免费申请：<https://console.bce.baidu.com/ai/> → 文字识别。**留空则自动跳过 OCR，改由店员手工录入价签文本**，不影响出库流程。
 
 ## 打包部署
 
@@ -67,11 +82,14 @@ http://localhost:8080/zhoubian/
 - 我的寄售品：`/member/goods`
 - 模拟下单：`/order/create`
 - 我的订单：`/member/orders`
+- 真实图片上传与图片服务：`/image/*`（入库、认领、出库照片，存盘 + 防目录穿越）
+- 出库手写价签 OCR 识别（百度 AI；未配置密钥时回退人工录入）
+- JSP 输出统一 HTML 转义，防 XSS
 - 前台、登录页、注册页、商品详情页、会员端和后台端基础页面
 
 ## 后续可接入模块
 
-- 图片上传：将当前“图片文件名”替换为真实上传
-- OCR 手写识别接口：将识别结果写入价签姓名 / 品名 / 价格
 - 退回登记
 - 数据统计报表
+- 登录密码加密（当前为明文，生产应改 BCrypt）
+- 认领归属校验（按价签姓名匹配或管理员审核）

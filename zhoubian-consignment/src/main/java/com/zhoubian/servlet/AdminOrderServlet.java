@@ -2,9 +2,12 @@ package com.zhoubian.servlet;
 
 import com.zhoubian.entity.User;
 import com.zhoubian.service.CatalogService;
+import com.zhoubian.service.OcrService;
 import com.zhoubian.service.OrderService;
+import com.zhoubian.util.UploadUtil;
 
 import javax.servlet.ServletException;
+import javax.servlet.annotation.MultipartConfig;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
@@ -14,9 +17,11 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 @WebServlet("/admin/orders")
+@MultipartConfig(fileSizeThreshold = 1024 * 1024, maxFileSize = 5 * 1024 * 1024, maxRequestSize = 10 * 1024 * 1024)
 public class AdminOrderServlet extends HttpServlet {
     private final OrderService orderService = new OrderService();
     private final CatalogService catalogService = new CatalogService();
+    private final OcrService ocrService = new OcrService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -31,25 +36,22 @@ public class AdminOrderServlet extends HttpServlet {
         User operator = (User) request.getSession().getAttribute("loginUser");
         String op = request.getParameter("op");
         try {
+            OutEvidence evidence = saveOutEvidence(request);
             if ("offlineSale".equals(op)) {
                 String orderNo = orderService.createOfflineOrder(
-                        request.getParameter("goodsId"),
-                        request.getParameter("outImage"),
-                        request.getParameter("outOcrText"),
-                        operator);
-                putNotice(request, "success", "线下成交已完成，订单号：" + orderNo);
+                        request.getParameter("goodsId"), evidence.image, evidence.ocrText, operator);
+                putNotice(request, "success", "线下成交已完成，订单号：" + orderNo + ocrNote(evidence.ocrText));
             } else if ("pickup".equals(op)) {
                 orderService.pickupOrder(
-                        request.getParameter("orderId"),
-                        request.getParameter("outImage"),
-                        request.getParameter("outOcrText"),
-                        operator);
-                putNotice(request, "success", "订单已核销出库。");
+                        request.getParameter("orderId"), evidence.image, evidence.ocrText, operator);
+                putNotice(request, "success", "订单已核销出库" + ocrNote(evidence.ocrText) + "。");
             } else {
                 throw new IllegalArgumentException("未知操作。");
             }
         } catch (IllegalArgumentException e) {
             putNotice(request, "error", e.getMessage());
+        } catch (IOException e) {
+            putNotice(request, "error", "出库照片上传失败：" + e.getMessage());
         } catch (SQLException e) {
             throw new ServletException("处理订单失败。", e);
         }
@@ -125,5 +127,30 @@ public class AdminOrderServlet extends HttpServlet {
             request.setAttribute(type, notice);
             session.removeAttribute(type);
         }
+    }
+
+    /** 保存出库照片并尝试 OCR 识别价签文本（OCR 不可用时回退人工录入）。 */
+    private OutEvidence saveOutEvidence(HttpServletRequest request) throws IOException, ServletException {
+        String image = UploadUtil.save(request.getPart("outImage"), "out");
+        if (image == null) {
+            throw new IllegalArgumentException("请上传出库照片（手写价签）。");
+        }
+        String ocrText = ocrService.recognize(UploadUtil.baseDir().resolve(image));
+        if (ocrText == null || ocrText.trim().isEmpty()) {
+            ocrText = request.getParameter("outOcrText"); // OCR 未配置或失败时用人工录入
+        }
+        OutEvidence evidence = new OutEvidence();
+        evidence.image = image;
+        evidence.ocrText = ocrText;
+        return evidence;
+    }
+
+    private String ocrNote(String ocrText) {
+        return (ocrText == null || ocrText.trim().isEmpty()) ? "" : "，识别价签：" + ocrText.trim();
+    }
+
+    private static class OutEvidence {
+        private String image;
+        private String ocrText;
     }
 }

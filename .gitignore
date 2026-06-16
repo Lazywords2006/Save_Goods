@@ -32,3 +32,6 @@ bin/
 
 # ===== 本地上传的图片（运行时生成，不入库）=====
 zhoubian-consignment/src/main/webapp/upload/
+
+# ===== 本地数据库配置（含密码，不入库；请基于 db.properties.example 创建）=====
+zhoubian-consignment/src/main/resources/db.properties

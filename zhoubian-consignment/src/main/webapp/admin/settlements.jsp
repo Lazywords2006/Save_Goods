@@ -5,7 +5,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>结算管理 - 周边寄售管理系统</title>
+    <title>结算管理 - 周边寄售平台</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/app.css">
 </head>
 <body>
@@ -17,7 +17,6 @@
         </div>
         <nav class="nav">
             <a href="${pageContext.request.contextPath}/admin/dashboard">后台首页</a>
-            <a href="${pageContext.request.contextPath}/admin/intake">粗分入库</a>
             <a href="${pageContext.request.contextPath}/admin/categories">分类管理</a>
             <a href="${pageContext.request.contextPath}/admin/orders">订单出库</a>
             <a href="${pageContext.request.contextPath}/home">前台首页</a>
@@ -29,8 +28,8 @@
     <section class="panel">
         <h1>结算列表</h1>
         <p>会员下单后会生成待结算记录，管理员确认后系统把实收金额加入卖家余额。</p>
-        <c:if test="${not empty error}"><div class="alert">${error}</div></c:if>
-        <c:if test="${not empty success}"><div class="flash">${success}</div></c:if>
+        <c:if test="${not empty error}"><div class="alert"><c:out value="${error}"/></div></c:if>
+        <c:if test="${not empty success}"><div class="flash"><c:out value="${success}"/></div></c:if>
 
         <div class="toolbar">
             <div class="filter-tabs">
@@ -64,14 +63,14 @@
                 <c:forEach items="${settlements}" var="settlement">
                     <tr>
                         <td>${settlement.id}</td>
-                        <td>${settlement.order.orderNo}</td>
-                        <td>${settlement.goods.title}</td>
+                        <td><c:out value="${settlement.order.orderNo}"/></td>
+                        <td><c:out value="${settlement.goods.title}"/></td>
                         <td>
                             <c:choose>
                                 <c:when test="${not empty settlement.seller.realName}">
-                                    ${settlement.seller.realName}
+                                    <c:out value="${settlement.seller.realName}"/>
                                 </c:when>
-                                <c:otherwise>${settlement.seller.username}</c:otherwise>
+                                <c:otherwise><c:out value="${settlement.seller.username}"/></c:otherwise>
                             </c:choose>
                         </td>
                         <td>￥<fmt:formatNumber value="${settlement.amount}" pattern="0.00" /></td>
