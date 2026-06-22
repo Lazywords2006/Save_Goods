@@ -41,14 +41,14 @@ jdbc.password=1234
 ## 图片上传与 OCR 配置
 
 - **图片上传**：入库 / 认领的实物照片、出库核销的价签照片均为真实文件上传（Servlet 3.0 `Part`）。文件保存在 `upload.dir`（缺省 `用户主目录/zhoubian-uploads`），通过 `/image/相对路径` 访问；可在 `db.properties` 的 `upload.dir` 指定目录。
-- **出库 OCR**：出库时上传手写价签照片，后台调用百度 AI「手写文字识别」自动识别价签文本。在 `db.properties` 配置：
+- **出库 OCR**：出库时上传价签照片，后台调用智谱 AI（GLM）视觉模型识别价签文本。在 `db.properties` 配置：
 
   ```properties
-  ocr.baidu.api-key=你的APIKey
-  ocr.baidu.secret-key=你的SecretKey
+  ocr.glm.api-key=你的智谱APIKey
+  ocr.glm.model=        # 留空默认 glm-4v-flash（免费），可改 glm-4v-plus 等
   ```
 
-  免费申请：<https://console.bce.baidu.com/ai/> → 文字识别。**留空则自动跳过 OCR，改由店员手工录入价签文本**，不影响出库流程。
+  免费申请：<https://open.bigmodel.cn/> → API Keys（视觉模型 glm-4v-flash 免费）。**留空则自动跳过 OCR，改由店员手工录入价签文本**，不影响出库流程。
 
 ## 打包部署
 
@@ -81,7 +81,7 @@ http://localhost:8080/zhoubian/
 - 模拟下单：`/order/create`
 - 我的订单：`/member/orders`
 - 真实图片上传与图片服务：`/image/*`（入库、认领、出库照片，存盘 + 防目录穿越）
-- 出库手写价签 OCR 识别（百度 AI；未配置密钥时回退人工录入）
+- 出库价签 OCR 识别（智谱 GLM-4V 视觉模型；未配置密钥时回退人工录入）
 - JSP 输出统一 HTML 转义，防 XSS
 - 登录密码 BCrypt 加密存储（注册即哈希，登录用哈希校验）
 - HikariCP 数据库连接池（连接复用，应用停止时释放）
