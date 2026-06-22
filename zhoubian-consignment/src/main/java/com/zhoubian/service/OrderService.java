@@ -29,6 +29,9 @@ public class OrderService {
             try {
                 conn.setAutoCommit(false);
                 GoodsSnapshot snapshot = lockOnSaleGoods(conn, goodsId);
+                if (snapshot.sellerId == buyer.getId()) {
+                    throw new IllegalArgumentException("不能购买自己发布的商品。");
+                }
                 int orderId = insertOnlineOrder(conn, orderNo, goodsId, buyer.getId(), snapshot.price);
                 markGoodsSold(conn, goodsId);
                 insertSettlement(conn, goodsId, orderId, snapshot.sellerId, snapshot.price, snapshot.commissionRate);

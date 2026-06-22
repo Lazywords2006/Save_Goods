@@ -13,7 +13,7 @@
     <div class="topbar-inner">
         <div class="brand">
             <div class="brand-title">周边寄售平台</div>
-            <div class="brand-subtitle">手办 · 吧唧 · 立牌 · 通行证 · 自助寄售</div>
+            <div class="brand-subtitle">自助寄售专用</div>
         </div>
         <nav class="nav">
             <a href="${pageContext.request.contextPath}/home">首页</a>

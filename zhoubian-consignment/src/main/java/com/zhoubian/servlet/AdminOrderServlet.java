@@ -35,8 +35,11 @@ public class AdminOrderServlet extends HttpServlet {
             throws ServletException, IOException {
         User operator = (User) request.getSession().getAttribute("loginUser");
         String op = request.getParameter("op");
+        String savedImage = null;
+        boolean committed = false;
         try {
             OutEvidence evidence = saveOutEvidence(request);
+            savedImage = evidence.image;
             if ("offlineSale".equals(op)) {
                 String orderNo = orderService.createOfflineOrder(
                         request.getParameter("goodsId"), evidence.image, evidence.ocrText, operator);
@@ -48,12 +51,21 @@ public class AdminOrderServlet extends HttpServlet {
             } else {
                 throw new IllegalArgumentException("未知操作。");
             }
+            committed = true;
         } catch (IllegalArgumentException e) {
             putNotice(request, "error", e.getMessage());
+        } catch (IllegalStateException e) {
+            putNotice(request, "error", "出库照片上传失败：图片不能超过 5MB。");
         } catch (IOException e) {
             putNotice(request, "error", "出库照片上传失败：" + e.getMessage());
+        } catch (ServletException e) {
+            putNotice(request, "error", "出库照片上传失败，请重新选择图片后再试。");
         } catch (SQLException e) {
             throw new ServletException("处理订单失败。", e);
+        } finally {
+            if (!committed) {
+                UploadUtil.delete(savedImage); // 成交/出库失败时清理已落盘的孤儿出库照片
+            }
         }
         response.sendRedirect(request.getContextPath() + "/admin/orders"
                 + buildOrderQuery(request.getParameter("channel"), request.getParameter("pickupStatus")));

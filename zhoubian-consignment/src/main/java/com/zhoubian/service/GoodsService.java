@@ -1,5 +1,6 @@
 package com.zhoubian.service;
 
+import com.zhoubian.dao.CategoryDao;
 import com.zhoubian.dao.GoodsDao;
 import com.zhoubian.entity.Category;
 import com.zhoubian.entity.Goods;
@@ -9,6 +10,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 public class GoodsService {
+    private final CategoryDao categoryDao = new CategoryDao();
     private final GoodsDao goodsDao = new GoodsDao();
 
     public List<Goods> listMyGoods(int userId) throws SQLException {
@@ -21,6 +23,7 @@ public class GoodsService {
 
     public int publishGoods(Goods goods, int sellerId) throws SQLException {
         validateCommon(goods);
+        ensureCategoryExists(goods);
         goods.setCommissionRate(new BigDecimal("0.10")); // 佣金比例由平台固定，卖家不可改
         return goodsDao.publish(goods, sellerId);
     }
@@ -54,6 +57,12 @@ public class GoodsService {
         }
         if (goods.getPrice() == null || goods.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("价格必须大于 0。");
+        }
+    }
+
+    private void ensureCategoryExists(Goods goods) throws SQLException {
+        if (categoryDao.findById(goods.getCategory().getId()) == null) {
+            throw new IllegalArgumentException("商品分类不存在。");
         }
     }
 

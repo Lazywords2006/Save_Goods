@@ -26,7 +26,7 @@
                 <input id="password" name="password" type="password" autocomplete="new-password" minlength="6" required>
             </div>
             <div class="field">
-                <label for="realName">昵称 / 姓名</label>
+                <label for="realName">昵称</label>
                 <input id="realName" name="realName" type="text" value="${fn:escapeXml(formUser.realName)}" required>
             </div>
             <div class="field">

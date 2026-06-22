@@ -56,6 +56,23 @@ public final class UploadUtil {
         return stored;
     }
 
+    /**
+     * 删除已保存的上传文件（尽力而为，失败不抛异常）。
+     * 用于业务校验/入库失败时清理已落盘的孤儿图片。
+     *
+     * @param stored {@link #save} 返回的相对路径；为 null/空时忽略
+     */
+    public static void delete(String stored) {
+        if (stored == null || stored.trim().isEmpty()) {
+            return;
+        }
+        try {
+            Files.deleteIfExists(baseDir().resolve(stored));
+        } catch (IOException e) {
+            // 清理失败不应影响主流程，忽略即可
+        }
+    }
+
     private static String extensionOf(String name) {
         if (name == null) {
             return "";

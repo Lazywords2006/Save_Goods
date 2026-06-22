@@ -25,22 +25,6 @@ public class UserDao {
         return null;
     }
 
-    public User findByUsernameAndPassword(String username, String password) throws SQLException {
-        String sql = "select id, username, password, real_name, phone, role, balance, create_time "
-                + "from `user` where username = ? and password = ?";
-        try (Connection conn = DbUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, username);
-            ps.setString(2, password);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return mapUser(rs);
-                }
-            }
-        }
-        return null;
-    }
-
     public int addMember(User user) throws SQLException {
         String sql = "insert into `user`(username, password, real_name, phone, role) values(?, ?, ?, ?, 'member')";
         try (Connection conn = DbUtil.getConnection();

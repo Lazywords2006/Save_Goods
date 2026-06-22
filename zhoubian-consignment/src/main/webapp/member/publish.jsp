@@ -36,6 +36,10 @@
                     <input name="title" value="${fn:escapeXml(formGoods.title)}" placeholder="例如：原神 胡桃 手办 全新未拆" required>
                 </div>
                 <div class="field">
+                    <label>价签姓名</label>
+                    <input name="tagName" value="${fn:escapeXml(formGoods.tagName)}" placeholder="例如：小明 / A12">
+                </div>
+                <div class="field">
                     <label>作品 / IP</label>
                     <input name="ipName" value="${fn:escapeXml(formGoods.ipName)}" placeholder="例如：明日方舟 / 原神 / 初音未来">
                 </div>

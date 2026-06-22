@@ -2,6 +2,7 @@ package com.zhoubian.service;
 
 import com.zhoubian.dao.UserDao;
 import com.zhoubian.entity.User;
+import com.zhoubian.util.PasswordUtil;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
@@ -13,7 +14,11 @@ public class UserService {
         if (isBlank(username) || isBlank(password)) {
             return null;
         }
-        return userDao.findByUsernameAndPassword(username.trim(), password.trim());
+        User user = userDao.findByUsername(username.trim());
+        if (user == null || !PasswordUtil.matches(password.trim(), user.getPassword())) {
+            return null;
+        }
+        return user;
     }
 
     public void register(User user) throws SQLException {
@@ -22,7 +27,7 @@ public class UserService {
             throw new IllegalArgumentException("用户名已存在，请更换后再注册。");
         }
         user.setUsername(user.getUsername().trim());
-        user.setPassword(user.getPassword().trim());
+        user.setPassword(PasswordUtil.hash(user.getPassword().trim()));
         user.setRealName(trimToEmpty(user.getRealName()));
         user.setPhone(trimToEmpty(user.getPhone()));
         int id = userDao.addMember(user);

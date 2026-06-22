@@ -33,15 +33,29 @@ public class MemberPublishServlet extends HttpServlet {
             throws ServletException, IOException {
         User user = (User) request.getSession().getAttribute("loginUser");
         Goods goods = buildGoods(request);
+        String savedImage = null;
+        boolean committed = false;
         try {
-            goods.setImage(UploadUtil.save(request.getPart("image"), "goods"));
+            savedImage = UploadUtil.save(request.getPart("image"), "goods");
+            goods.setImage(savedImage);
             goodsService.publishGoods(goods, user.getId());
+            committed = true;
             response.sendRedirect(request.getContextPath() + "/member/goods");
         } catch (IllegalArgumentException e) {
             request.setAttribute("error", e.getMessage());
             loadForm(request, response, goods);
+        } catch (IllegalStateException e) {
+            request.setAttribute("error", "图片上传失败：图片不能超过 5MB。");
+            loadForm(request, response, goods);
+        } catch (IOException | ServletException e) {
+            request.setAttribute("error", "图片上传失败，请重新选择图片后再试。");
+            loadForm(request, response, goods);
         } catch (SQLException e) {
             throw new ServletException("发布寄售失败。", e);
+        } finally {
+            if (!committed) {
+                UploadUtil.delete(savedImage); // 校验/入库失败时清理已落盘的孤儿图片
+            }
         }
     }
 

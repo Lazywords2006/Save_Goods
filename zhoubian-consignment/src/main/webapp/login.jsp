@@ -12,7 +12,6 @@
 <main class="page">
     <section class="panel panel-narrow">
         <h1>账号登录</h1>
-        <p>会员和管理员共用一个登录入口。</p>
         <c:if test="${not empty error}">
             <div class="alert"><c:out value="${error}"/></div>
         </c:if>

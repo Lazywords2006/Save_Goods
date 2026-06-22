@@ -19,7 +19,7 @@ SET FOREIGN_KEY_CHECKS = 1;
 CREATE TABLE `user` (
     id          INT PRIMARY KEY AUTO_INCREMENT,
     username    VARCHAR(50)  NOT NULL UNIQUE COMMENT '登录账号',
-    password    VARCHAR(100) NOT NULL COMMENT '密码（实训用明文，生产应加密）',
+    password    VARCHAR(100) NOT NULL COMMENT '密码（BCrypt 哈希存储）',
     real_name   VARCHAR(50)  COMMENT '昵称/姓名',
     phone       VARCHAR(20)  COMMENT '联系电话',
     role        VARCHAR(10)  NOT NULL DEFAULT 'member' COMMENT 'admin=管理员 member=会员 guest=线下散客',
@@ -94,17 +94,17 @@ CREATE TABLE settlement (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='结算表';
 
 -- =============== 初始数据 ===============
--- 管理员账号：admin / admin123
+-- 管理员账号：admin / admin123（密码以 BCrypt 哈希存储）
 INSERT INTO `user`(username, password, real_name, phone, role)
-VALUES ('admin', 'admin123', '管理员', '13800000000', 'admin');
+VALUES ('admin', '$2a$10$59OwxUZ92eDa81xkK3Qh.ukYxCcQccIhHQ/r4GUizk.zuzLCHcAI2', '管理员', '13800000000', 'admin');
 
--- 测试会员：user1 / 123456
+-- 测试会员：user1 / 123456（密码以 BCrypt 哈希存储）
 INSERT INTO `user`(username, password, real_name, phone, role, balance)
-VALUES ('user1', '123456', '卖家小明', '13900000000', 'member', 0.00);
+VALUES ('user1', '$2a$10$MszBgxjXhaVhpblFhLOn6OybuCrbbsV6JQTuAMzeOR8py2vpcck1W', '卖家小明', '13900000000', 'member', 0.00);
 
--- 线下散客账号：offline_guest / guest123，仅用于记录线下成交
+-- 线下散客账号：offline_guest / guest123（密码以 BCrypt 哈希存储），仅用于记录线下成交
 INSERT INTO `user`(username, password, real_name, phone, role)
-VALUES ('offline_guest', 'guest123', '线下散客', '', 'guest');
+VALUES ('offline_guest', '$2a$10$6PwlrLf3HSDqyuO2Mo.gVOr7sfA0zwoFY/FJUCIOwFR6Gy43HZQqq', '线下散客', '', 'guest');
 
 INSERT INTO category(name, sort_order) VALUES
 ('手办', 1),
